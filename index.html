@@ -28,7 +28,7 @@
 
   <nav class="bg-white border-b px-3 py-2 flex flex-wrap gap-1.5 shadow-sm no-print">
     <button onclick="switchTab('masterdata')" id="nav-masterdata" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white">MASTERDATA</button>
-    <button onclick="switchTab('students')" id="nav-students" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">STUDENTS & PHOTOS</button>
+    <button onclick="switchTab('students')" id="nav-students" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">STUDENTS &amp; PHOTOS</button>
     <button onclick="switchTab('completion')" id="nav-completion" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">DATA COMPLETION</button>
     <button onclick="switchTab('verification')" id="nav-verification" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">VERIFICATION FORM</button>
     <button onclick="switchTab('production')" id="nav-production" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">PRODUCTION FILE</button>
@@ -39,7 +39,6 @@
 
   <main class="flex-1 p-4 max-w-7xl w-full mx-auto">
 
-    <!-- 1. MASTERDATA -->
     <section id="tab-masterdata" class="tab-section space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded shadow">
@@ -73,7 +72,6 @@
       </div>
     </section>
 
-    <!-- 2. STUDENTS & PHOTOS -->
     <section id="tab-students" class="tab-section hidden space-y-4">
       <div class="bg-white p-4 rounded shadow flex flex-wrap gap-3 items-center justify-between">
         <div>
@@ -113,7 +111,6 @@
       </div>
     </section>
 
-    <!-- 3. DATA COMPLETION -->
     <section id="tab-completion" class="tab-section hidden space-y-4">
       <div class="bg-white p-4 rounded shadow flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-bold text-blue-700 text-sm">DATA COMPLETION REPORT</h2>
@@ -135,7 +132,6 @@
       </div>
     </section>
 
-    <!-- 4. VERIFICATION FORM -->
     <section id="tab-verification" class="tab-section hidden space-y-4">
       <div class="bg-white p-4 rounded shadow flex flex-wrap items-center justify-between gap-3 no-print">
         <div class="flex flex-wrap items-center gap-2">
@@ -158,4 +154,6 @@
         </div>
         <div class="space-y-2 text-[11px]">
           <p class="font-bold text-center underline">AUTHORIZATION TO PRINT</p>
-          <p>I, __________________________, Adviser of <span id="verSectionInline" class="font-bold">---</span>, hereby authorize <span id="verPartnerInline" class="font-bold">FAIRTECH 2L</span> to print the RFID cards containing the verified details below.</p>
+          <p>I, __________________________, Adviser of <strong id="verSectionInline">---</strong>, hereby authorize <strong id="verPartnerInline">FAIRTECH 2L</strong> to print the RFID cards containing the verified details below.</p>
+          <div class="flex justify-between pt-4">
+            <div>___________________________<br/>Adviser Signature</div>
