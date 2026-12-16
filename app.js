@@ -1,7 +1,15 @@
-const SUPABASE_URL = 'https://supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_DGeExn4wv2Qk_H5uoCflQw_nxfhqr3h';
+```javascript
+function loadScript(url) {
+  return new Promise(function (resolve, reject) {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let db = null;
 let schoolConfig = null;
 let selectedDeptId = null;
 let selectedProgId = null;
@@ -21,23 +29,31 @@ function notify(msg) {
 
 function switchTab(tabName) {
   document.querySelectorAll('.tab-section').forEach(function (el) { el.classList.add('hidden'); });
-  document.querySelectorAll('.tab-btn').forEach(function (btn) {
-    btn.classList.remove('bg-blue-600', 'text-white');
-    btn.classList.add('bg-gray-200', 'text-gray-700');
-  });
+  document.querySelectorAll('.tab-btn').forEach(function (btn) { btn.classList.remove('active'); });
   document.getElementById('tab-' + tabName).classList.remove('hidden');
-  const activeBtn = document.getElementById('nav-' + tabName);
-  activeBtn.classList.remove('bg-gray-200', 'text-gray-700');
-  activeBtn.classList.add('bg-blue-600', 'text-white');
+  document.getElementById('nav-' + tabName).classList.add('active');
   if (tabName === 'students' || tabName === 'completion' || tabName === 'verification' || tabName === 'production') {
     populateAllSectionDropdowns();
   }
 }
 
-async function initApp() {
-  await loadSystemSettings();
-  await loadDepartments();
-  await populateAllSectionDropdowns();
+async function bootApp() {
+  try {
+    const supaCdn = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    const xlsxCdn = 'https://' + 'cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    await loadScript(supaCdn);
+    await loadScript(xlsxCdn);
+
+    const supaUrl = 'https://' + 'tqhzfripovvktyzehnjv.supabase.co';
+    const supaKey = 'sb_publishable_DGeExn4wv2Qk_H5uoCflQw_nxfhqr3h';
+    db = window.supabase.createClient(supaUrl, supaKey);
+
+    await loadSystemSettings();
+    await loadDepartments();
+    await populateAllSectionDropdowns();
+  } catch (err) {
+    document.getElementById('headerSchoolName').textContent = 'Error: ' + err.message;
+  }
 }
 
 async function loadSystemSettings() {
@@ -71,13 +87,13 @@ async function loadDepartments() {
   list.innerHTML = '';
   (res.data || new Array()).forEach(function (d) {
     const li = document.createElement('li');
-    li.className = 'p-2 flex justify-between items-center cursor-pointer hover:bg-blue-50 ' + (selectedDeptId === d.id ? 'bg-blue-100 font-bold' : '');
+    if (selectedDeptId === d.id) li.className = 'selected';
     const span = document.createElement('span');
     span.textContent = d.name;
     span.onclick = function () { selectDepartment(d.id, d.name); };
     const btn = document.createElement('button');
     btn.textContent = 'x';
-    btn.className = 'text-red-500 font-bold px-1';
+    btn.style.color = 'red';
     btn.onclick = function () { deleteRecord('departments', d.id, loadDepartments); };
     li.appendChild(span);
     li.appendChild(btn);
@@ -109,13 +125,13 @@ async function loadPrograms() {
   list.innerHTML = '';
   (res.data || new Array()).forEach(function (p) {
     const li = document.createElement('li');
-    li.className = 'p-2 flex justify-between items-center cursor-pointer hover:bg-blue-50 ' + (selectedProgId === p.id ? 'bg-blue-100 font-bold' : '');
+    if (selectedProgId === p.id) li.className = 'selected';
     const span = document.createElement('span');
     span.textContent = p.name;
     span.onclick = function () { selectProgram(p.id, p.name); };
     const btn = document.createElement('button');
     btn.textContent = 'x';
-    btn.className = 'text-red-500 font-bold px-1';
+    btn.style.color = 'red';
     btn.onclick = function () { deleteRecord('programs', p.id, loadPrograms); };
     li.appendChild(span);
     li.appendChild(btn);
@@ -147,14 +163,10 @@ async function loadSections() {
   const statuses = new Array('PENDING', 'PRINTED', 'VERIFIED', 'PRODUCED', 'RELEASED');
   (res.data || new Array()).forEach(function (s) {
     const li = document.createElement('li');
-    li.className = 'p-2 flex justify-between items-center';
     const span = document.createElement('span');
-    span.className = 'font-semibold';
     span.textContent = s.name;
     const wrap = document.createElement('div');
-    wrap.className = 'flex items-center gap-1';
     const sel = document.createElement('select');
-    sel.className = 'text-xs rounded px-1 py-0.5 status-' + s.status;
     statuses.forEach(function (st) {
       const opt = document.createElement('option');
       opt.value = st;
@@ -165,7 +177,7 @@ async function loadSections() {
     sel.onchange = function () { updateSectionStatus(s.id, sel.value); };
     const btn = document.createElement('button');
     btn.textContent = 'x';
-    btn.className = 'text-red-500 font-bold px-1';
+    btn.style.color = 'red';
     btn.onclick = function () { deleteRecord('sections', s.id, loadSections); };
     wrap.appendChild(sel);
     wrap.appendChild(btn);
@@ -248,6 +260,3 @@ async function loadStudents() {
   const tbody = document.getElementById('studentsTableBody');
   tbody.innerHTML = '';
   if (!secId) return;
-  const res = await db.from('students').select('*').eq('section_id', secId).order('last_name');
-  (res.data || new Array()).forEach(function (st) {
-    const tr = document.createElement('tr');
