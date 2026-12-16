@@ -4,156 +4,155 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ID Processing System v2.0</title>
-  <link href="https://cloudflare.com" rel="stylesheet" />
-  <script src="https://unpkg.com"></script>
-  <script src="https://cloudflare.com"></script>
   <style>
-    @media print { .no-print { display: none !important; } body { background: white !important; } }
-    .status-PENDING { background-color: #e5e7eb; color: #374151; }
-    .status-PRINTED { background-color: #fef08a; color: #854d0e; }
-    .status-VERIFIED { background-color: #fed7aa; color: #9a3412; }
-    .status-PRODUCED { background-color: #bfdbfe; color: #1e40af; }
-    .status-RELEASED { background-color: #bbf7d0; color: #166534; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; display: flex; flex-direction: column; min-height: 100vh; }
+    header { background: #2563eb; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 18px; }
+    .badge { background: #1e40af; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-left: 8px; }
+    nav { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn { border: none; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; background: #e5e7eb; color: #374151; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+    main { flex: 1; padding: 16px; max-width: 1100px; width: 100%; margin: 0 auto; }
+    .hidden { display: none !important; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: #fff; padding: 16px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card h2, .card h3 { margin-top: 0; color: #1d4ed8; font-size: 14px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+    input, select { padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; }
+    input[type="text"] { flex: 1; text-transform: uppercase; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 7px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-block; }
+    .btn-green { background: #16a34a; }
+    .btn-purple { background: #9333ea; }
+    .btn-orange { background: #ea580c; }
+    .btn-gray { background: #6b7280; }
+    ul { list-style: none; padding: 0; margin: 0; max-height: 240px; overflow-y: auto; font-size: 12px; }
+    li { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    li.selected { background: #dbeafe; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+    th { background: #2563eb; color: #fff; padding: 8px; text-align: left; }
+    td { padding: 8px; border-bottom: 1px solid #e5e7eb; }
+    #toast { position: fixed; bottom: 36px; right: 16px; background: #111827; color: #fff; padding: 8px 14px; border-radius: 4px; font-size: 12px; z-index: 99; }
+    #manualModal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-box { background: #fff; padding: 20px; border-radius: 6px; max-width: 400px; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    footer { background: #2563eb; color: #fff; font-size: 11px; padding: 6px 16px; display: flex; justify-content: space-between; }
+    @media print { .no-print { display: none !important; } }
   </style>
 </head>
-<body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col">
-
-  <header class="bg-blue-600 text-white px-4 py-3 shadow flex flex-wrap justify-between items-center no-print">
-    <div class="flex items-center gap-2">
-      <h1 class="text-base md:text-xl font-bold">ID Processing System v2.0</h1>
-      <span id="headerSchoolName" class="text-xs bg-blue-800 px-2 py-0.5 rounded">Connecting...</span>
+<body>
+  <header class="no-print">
+    <div>
+      <strong style="font-size:17px;">ID Processing System v2.0</strong>
+      <span id="headerSchoolName" class="badge">Connecting...</span>
     </div>
-    <div id="clockDisplay" class="text-xs opacity-90"></div>
+    <span id="clockDisplay" style="font-size:12px;"></span>
   </header>
 
-  <nav class="bg-white border-b px-3 py-2 flex flex-wrap gap-1.5 shadow-sm no-print">
-    <button onclick="switchTab('masterdata')" id="nav-masterdata" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white">MASTERDATA</button>
-    <button onclick="switchTab('students')" id="nav-students" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">STUDENTS &amp; PHOTOS</button>
-    <button onclick="switchTab('completion')" id="nav-completion" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">DATA COMPLETION</button>
-    <button onclick="switchTab('verification')" id="nav-verification" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">VERIFICATION FORM</button>
-    <button onclick="switchTab('production')" id="nav-production" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">PRODUCTION FILE</button>
-    <button onclick="switchTab('setup')" id="nav-setup" class="tab-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">SYSTEM SETUP</button>
+  <nav class="no-print">
+    <button onclick="switchTab('masterdata')" id="nav-masterdata" class="tab-btn active">MASTERDATA</button>
+    <button onclick="switchTab('students')" id="nav-students" class="tab-btn">STUDENTS &amp; PHOTOS</button>
+    <button onclick="switchTab('completion')" id="nav-completion" class="tab-btn">DATA COMPLETION</button>
+    <button onclick="switchTab('verification')" id="nav-verification" class="tab-btn">VERIFICATION FORM</button>
+    <button onclick="switchTab('production')" id="nav-production" class="tab-btn">PRODUCTION FILE</button>
+    <button onclick="switchTab('setup')" id="nav-setup" class="tab-btn">SYSTEM SETUP</button>
   </nav>
 
-  <div id="toast" class="hidden fixed bottom-10 right-4 bg-gray-900 text-white text-xs px-4 py-2 rounded shadow-lg z-50"></div>
+  <div id="toast" class="hidden"></div>
 
-  <main class="flex-1 p-4 max-w-7xl w-full mx-auto">
-
-    <section id="tab-masterdata" class="tab-section space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white p-4 rounded shadow">
-          <h2 class="font-bold text-blue-700 border-b pb-2 mb-3 text-sm">1. DEPARTMENTS</h2>
-          <div class="flex gap-2 mb-3">
-            <input id="newDeptName" type="text" placeholder="e.g. STUDENT" class="border rounded px-2 py-1 text-xs flex-1 uppercase" />
-            <button onclick="addDepartment()" class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-semibold">+ ADD</button>
+  <main>
+    <section id="tab-masterdata" class="tab-section">
+      <div class="grid-3">
+        <div class="card">
+          <h2>1. DEPARTMENTS</h2>
+          <div class="row">
+            <input id="newDeptName" type="text" placeholder="e.g. STUDENT" />
+            <button onclick="addDepartment()" class="btn">+ ADD</button>
           </div>
-          <ul id="deptList" class="divide-y text-xs max-h-60 overflow-y-auto"></ul>
+          <ul id="deptList"></ul>
         </div>
-
-        <div class="bg-white p-4 rounded shadow">
-          <h2 class="font-bold text-blue-700 border-b pb-2 mb-3 text-sm">2. PROGRAMS / GRADE</h2>
-          <p id="selectedDeptLabel" class="text-xs text-gray-500 mb-2">Tap a Department first</p>
-          <div class="flex gap-2 mb-3">
-            <input id="newProgName" type="text" placeholder="e.g. KINDER, 1, 2" class="border rounded px-2 py-1 text-xs flex-1 uppercase" />
-            <button onclick="addProgram()" class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-semibold">+ ADD</button>
+        <div class="card">
+          <h2>2. PROGRAMS / GRADE</h2>
+          <p id="selectedDeptLabel" style="font-size:11px;color:#6b7280;margin:0 0 8px;">Tap a Department first</p>
+          <div class="row">
+            <input id="newProgName" type="text" placeholder="e.g. KINDER, 1, 2" />
+            <button onclick="addProgram()" class="btn">+ ADD</button>
           </div>
-          <ul id="progList" class="divide-y text-xs max-h-60 overflow-y-auto"></ul>
+          <ul id="progList"></ul>
         </div>
-
-        <div class="bg-white p-4 rounded shadow">
-          <h2 class="font-bold text-blue-700 border-b pb-2 mb-3 text-sm">3. SECTIONS</h2>
-          <p id="selectedProgLabel" class="text-xs text-gray-500 mb-2">Tap a Program first</p>
-          <div class="flex gap-2 mb-3">
-            <input id="newSecName" type="text" placeholder="e.g. ROSE, HOPE" class="border rounded px-2 py-1 text-xs flex-1 uppercase" />
-            <button onclick="addSection()" class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-semibold">+ ADD</button>
+        <div class="card">
+          <h2>3. SECTIONS</h2>
+          <p id="selectedProgLabel" style="font-size:11px;color:#6b7280;margin:0 0 8px;">Tap a Program first</p>
+          <div class="row">
+            <input id="newSecName" type="text" placeholder="e.g. ROSE, HOPE" />
+            <button onclick="addSection()" class="btn">+ ADD</button>
           </div>
-          <ul id="secList" class="divide-y text-xs max-h-60 overflow-y-auto"></ul>
+          <ul id="secList"></ul>
         </div>
       </div>
     </section>
 
-    <section id="tab-students" class="tab-section hidden space-y-4">
-      <div class="bg-white p-4 rounded shadow flex flex-wrap gap-3 items-center justify-between">
-        <div>
-          <label class="block text-xs font-bold text-gray-500">ACTIVE SECTION</label>
-          <select id="studentSectionSelect" onchange="loadStudents()" class="border rounded px-3 py-1.5 text-xs font-semibold bg-blue-50"></select>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <label class="bg-green-600 text-white px-3 py-2 rounded text-xs font-semibold cursor-pointer">
-            IMPORT EXCEL (.XLSX)
-            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden" />
-          </label>
-          <label class="bg-purple-600 text-white px-3 py-2 rounded text-xs font-semibold cursor-pointer">
-            AUTO-TAG PHOTOS (BY LRN)
-            <input type="file" accept="image/*" multiple onchange="handleBatchPhotoUpload(event)" class="hidden" />
-          </label>
-          <button onclick="document.getElementById('manualModal').classList.remove('hidden')" class="bg-blue-600 text-white px-3 py-2 rounded text-xs font-semibold">+ REGISTER</button>
+    <section id="tab-students" class="tab-section hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="row" style="justify-content:space-between;">
+          <select id="studentSectionSelect" onchange="loadStudents()" style="min-width:200px;font-weight:bold;"></select>
+          <div class="row" style="margin:0;">
+            <label class="btn btn-green">IMPORT EXCEL<input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden" /></label>
+            <label class="btn btn-purple">AUTO-TAG PHOTOS<input type="file" accept="image/*" multiple onchange="handleBatchPhotoUpload(event)" class="hidden" /></label>
+            <button onclick="document.getElementById('manualModal').classList.remove('hidden')" class="btn">+ REGISTER</button>
+          </div>
         </div>
       </div>
-
-      <div class="bg-white rounded shadow overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead class="bg-blue-600 text-white">
-            <tr>
-              <th class="p-2">Photo</th>
-              <th class="p-2">Proc #</th>
-              <th class="p-2">LRN</th>
-              <th class="p-2">Full Name</th>
-              <th class="p-2">Birthdate</th>
-              <th class="p-2">Address</th>
-              <th class="p-2">Guardian</th>
-              <th class="p-2">Contact</th>
-              <th class="p-2">Action</th>
-            </tr>
-          </thead>
-          <tbody id="studentsTableBody" class="divide-y"></tbody>
+      <div class="card" style="overflow-x:auto;padding:0;">
+        <table>
+          <thead><tr><th>Photo</th><th>Proc #</th><th>LRN</th><th>Full Name</th><th>Birthdate</th><th>Address</th><th>Guardian</th><th>Contact</th><th>Action</th></tr></thead>
+          <tbody id="studentsTableBody"></tbody>
         </table>
       </div>
     </section>
 
-    <section id="tab-completion" class="tab-section hidden space-y-4">
-      <div class="bg-white p-4 rounded shadow flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-bold text-blue-700 text-sm">DATA COMPLETION REPORT</h2>
-        <select id="completionSectionSelect" onchange="loadCompletionReport()" class="border rounded px-3 py-1.5 text-xs font-semibold bg-blue-50"></select>
+    <section id="tab-completion" class="tab-section hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="row" style="justify-content:space-between;margin:0;">
+          <h2 style="border:none;margin:0;padding:0;">DATA COMPLETION REPORT</h2>
+          <select id="completionSectionSelect" onchange="loadCompletionReport()" style="min-width:200px;"></select>
+        </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white p-4 rounded shadow border-t-4 border-green-500">
-          <h3 class="font-bold text-xs text-green-700 mb-2">WITH PICTURES (<span id="countWithPic">0</span>)</h3>
-          <ul id="listWithPic" class="text-xs space-y-1 max-h-80 overflow-y-auto"></ul>
+      <div class="grid-3">
+        <div class="card" style="border-top:4px solid #16a34a;"><h3>WITH PICTURES (<span id="countWithPic">0</span>)</h3><ul id="listWithPic"></ul></div>
+        <div class="card" style="border-top:4px solid #dc2626;"><h3>WITHOUT PICTURES (<span id="countWithoutPic">0</span>)</h3><ul id="listWithoutPic"></ul></div>
+        <div class="card" style="border-top:4px solid #eab308;"><h3>INCOMPLETE (<span id="countIncomplete">0</span>)</h3><ul id="listIncomplete"></ul></div>
+      </div>
+    </section>
+
+    <section id="tab-verification" class="tab-section hidden">
+      <div class="card no-print" style="margin-bottom:16px;">
+        <div class="row" style="justify-content:space-between;margin:0;">
+          <div class="row" style="margin:0;">
+            <select id="verifySectionSelect" onchange="loadVerificationForm()" style="min-width:200px;"></select>
+            <button onclick="markSectionVerified()" class="btn btn-orange">MARK VERIFIED</button>
+          </div>
+          <button onclick="window.print()" class="btn">PRINT / PDF</button>
         </div>
-        <div class="bg-white p-4 rounded shadow border-t-4 border-red-500">
-          <h3 class="font-bold text-xs text-red-700 mb-2">WITHOUT PICTURES (<span id="countWithoutPic">0</span>)</h3>
-          <ul id="listWithoutPic" class="text-xs space-y-1 max-h-80 overflow-y-auto"></ul>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:12px;">
+          <div><strong id="verPartnerName" style="color:#1d4ed8;">FAIRTECH 2L</strong><div style="font-size:11px;">ID Production Verification Form</div></div>
+          <div style="text-align:right;"><strong id="verSchoolName">SCHOOL NAME</strong><div id="verSectionTitle" style="font-size:11px;">Section: ---</div></div>
         </div>
-        <div class="bg-white p-4 rounded shadow border-t-4 border-yellow-500">
-          <h3 class="font-bold text-xs text-yellow-700 mb-2">INCOMPLETE DETAILS (<span id="countIncomplete">0</span>)</h3>
-          <ul id="listIncomplete" class="text-xs space-y-1 max-h-80 overflow-y-auto"></ul>
+        <p style="text-align:center;font-weight:bold;text-decoration:underline;font-size:12px;">AUTHORIZATION TO PRINT</p>
+        <p style="font-size:11px;">I, __________________________, Adviser of <strong id="verSectionInline">---</strong>, hereby authorize <strong id="verPartnerInline">FAIRTECH 2L</strong> to print the RFID cards containing the verified details below.</p>
+        <div style="display:flex;justify-content:space-between;margin:20px 0;font-size:11px;">
+          <div>___________________________<br/>Adviser Signature</div>
+          <div>_______________<br/>Date</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table border="1" style="border-color:#9ca3af;font-size:11px;">
+            <thead><tr><th>Photo</th><th>LRN</th><th>First Name</th><th>M.I.</th><th>Last Name</th><th>Birthdate</th><th>Address</th><th>Guardian &amp; Contact</th><th>Sign</th></tr></thead>
+            <tbody id="verificationTableBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <section id="tab-verification" class="tab-section hidden space-y-4">
-      <div class="bg-white p-4 rounded shadow flex flex-wrap items-center justify-between gap-3 no-print">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="verifySectionSelect" onchange="loadVerificationForm()" class="border rounded px-3 py-1.5 text-xs font-semibold bg-blue-50"></select>
-          <button onclick="markSectionVerified()" class="bg-yellow-600 text-white px-3 py-1.5 rounded text-xs font-semibold">MARK VERIFIED</button>
-        </div>
-        <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-1.5 rounded text-xs font-semibold">PRINT / PDF</button>
-      </div>
-
-      <div class="bg-white p-5 rounded shadow max-w-4xl mx-auto text-xs space-y-4">
-        <div class="flex justify-between items-center border-b pb-3">
-          <div>
-            <p class="font-bold text-base text-blue-700" id="verPartnerName">FAIRTECH 2L</p>
-            <p class="text-xs text-gray-500">ID Production Verification Form</p>
-          </div>
-          <div class="text-right">
-            <p class="font-bold text-sm" id="verSchoolName">SCHOOL NAME</p>
-            <p class="text-xs" id="verSectionTitle">Section: ---</p>
-          </div>
-        </div>
-        <div class="space-y-2 text-xs">
-          <p class="font-bold text-center underline">AUTHORIZATION TO PRINT</p>
-          <p>I, __________________________, Adviser of <span id="verSectionInline" class="font-bold">---</span>, hereby authorize <span id="verPartnerInline" class="font-bold">FAIRTECH 2L</span> to print the RFID cards containing the verified details below.</p>
-          <div class="flex justify-between pt-4">
-            <div>___________________________<br/>Adviser Signature</div>
+    <section id="tab-production" class="tab-section hidden">
+      <div class="card" style="margin-bottom:16px;">
